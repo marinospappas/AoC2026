@@ -1,0 +1,17 @@
+package org.dev.mp
+
+import org.dev.mp.solvers.day01.Solver01
+import org.dev.mp.solvers.day02.Solver02
+import org.dev.mp.solvers.day03.Solver03
+import org.dev.mp.solvers.day07.Solver07
+import org.dev.mp.solvers.day11.Solver11
+
+class Solvers {
+
+    companion object {
+        var solverForDay: List<Solver> = listOf(
+            Solver01(), Solver02(), Solver03(), Solver02(), Solver02(), Solver02(),
+            Solver07(), Solver02(), Solver02(), Solver02(), Solver11(), Solver02(),
+        )
+    }
+}
