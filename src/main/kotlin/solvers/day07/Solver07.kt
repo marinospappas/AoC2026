@@ -38,7 +38,7 @@ class Solver07 : Solver {
             val pivotRow = xyz[current]
             val scale = pivotRow[col]
             for (i in pivotRow.indices) { pivotRow[i] /= scale }
-            // eliminate the values in the pivot column above and below the current row
+            // eliminate the values in the pivot column above and below the current row (keep current row intact)
             for (i in xyz.indices - current) {
                 val factor = xyz[i][col]
                 if (isZero(factor)) continue
@@ -76,14 +76,8 @@ class Solver07 : Solver {
                 equations[index][yCol] = p.y.toDouble()
             }
             when (entry) {
-                is AtPoint -> {
-                    addFactors(mapOf(entry.id to 1.0))
-                    addConstant(index, entry.atPoint)
-                }
-                is FromPoint -> {
-                    addFactors(mapOf(entry.id to 1.0, entry.fromId to -1.0))
-                    addConstant(index, entry.dist)
-                }
+                is AtPoint -> { addFactors(mapOf(entry.id to 1.0)); addConstant(index, entry.atPoint) }
+                is FromPoint -> { addFactors(mapOf(entry.id to 1.0, entry.fromId to -1.0)); addConstant(index, entry.dist) }
                 is BetweenPoints -> addFactors(mapOf(entry.id to 2.0, entry.id1 to -1.0, entry.id2 to -1.0))
             }
         }
@@ -93,71 +87,5 @@ class Solver07 : Solver {
     fun isZero(x: Double): Boolean {
         val eps = 1e-7
         return abs(x) <= eps
-    }
-
-
-
-
-
-
-
-
-
-
-
-
-    fun findCoordinates_(id: String): Point? {
-        val entries = graph.values.flatten()
-
-        // One column per id, including ids that only appear on the right-hand side
-        val columnIndices = entries.flatMap { e ->
-            when (e) {
-                is AtPoint -> listOf(e.id)
-                is FromPoint -> listOf(e.id, e.fromId)
-                is BetweenPoints -> listOf(e.id, e.id1, e.id2)
-            }
-        }.distinct().withIndex().associate { (i, name) -> name to i }
-
-        val numberOfUnknowns = columnIndices.size
-        val target = columnIndices[id] ?: return null
-
-        // One equation per entry; the last two columns hold the x and y constants
-        val rows = entries.map { e ->
-            DoubleArray(numberOfUnknowns + 2).also { row ->
-                fun add(name: String, k: Double) { row[columnIndices.getValue(name)] += k }
-                fun constant(p: Point) { row[numberOfUnknowns] = p.x.toDouble(); row[numberOfUnknowns + 1] = p.y.toDouble() }
-                when (e) {
-                    is AtPoint -> { add(e.id, 1.0); constant(e.atPoint) }                       // P = at
-                    is FromPoint -> { add(e.id, 1.0); add(e.fromId, -1.0); constant(e.dist) }   // P - A = dist
-                    is BetweenPoints -> { add(e.id, 2.0); add(e.id1, -1.0); add(e.id2, -1.0) }  // 2P - A - B = 0
-                }
-            }
-        }.toMutableList()
-
-        // Gauss-Jordan elimination, leaving the target column until last
-        val eps = 1e-7
-        var used = 0
-        for (col in (0 until numberOfUnknowns).filter { it != target } + target) {
-            val pivot = (used until rows.size).maxByOrNull { abs(rows[it][col]) } ?: break
-            if (abs(rows[pivot][col]) < eps) continue
-            rows[used] = rows[pivot].also { rows[pivot] = rows[used] }
-
-            val pivotRow = rows[used]
-            val scale = pivotRow[col]
-            for (c in pivotRow.indices) pivotRow[c] /= scale
-
-            for (r in rows.indices) {
-                val k = rows[r][col]
-                if (r == used || k == 0.0) continue
-                for (c in pivotRow.indices) rows[r][c] -= k * pivotRow[c]
-            }
-            used++
-        }
-
-        // The target is known only if some equation contains it and no other id
-        val row = rows.firstOrNull { r ->
-            abs(r[target]) > eps && (0 until numberOfUnknowns).all { it == target || abs(r[it]) < eps }
-        } ?: return null
-        return Point((row[numberOfUnknowns] / row[target]).roundToInt(), (row[numberOfUnknowns + 1] / row[target]).roundToInt())
     }
 }
