@@ -23,12 +23,6 @@ class Solver11 : Solver {
         return resultRanges.totalCount()
     }
 
-    fun Instruction.predecessors(y: LongRange): List<LongRange> = buildList {
-        val ran = y.mapEnds(reverseCmd).intersect(validRange)
-        if (!ran.isEmpty()) add(ran)                        // the instruction ran
-        addAll(y.subtract(validRange))        // the instruction was skipped
-    }
-
     fun backTrack(instructions: List<Instruction>, result: Long): List<LongRange> =
         instructions.asReversed().fold(listOf(result..result)) { candidates, ins ->
             candidates.flatMap { ins.predecessors(it) }.merge()

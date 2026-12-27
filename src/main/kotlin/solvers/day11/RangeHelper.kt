@@ -7,13 +7,13 @@ fun LongRange.intersect(o: LongRange): LongRange =
 fun LongRange.subtract(o: LongRange): List<LongRange> {
     if (intersect(o).isEmpty()) return listOf(this)
     return buildList {
-        if (first < o.first) add(first..o.first - 1)
+        if (first < o.first) add(first..<o.first)
         if (last > o.last) add(o.last + 1..last)
     }
 }
 
 /** Applies a shift or flip to a range by moving only its two ends. */
-fun LongRange.mapEnds(f: (Long) -> Long): LongRange {
+fun LongRange.shift(f: (Long) -> Long): LongRange {
     val a = f(first)
     val b = f(last)
     return minOf(a, b)..maxOf(a, b)
