@@ -19,12 +19,8 @@ class Solver11 : Solver {
     }
 
     override fun solve2(input: List<String>): Long {
-        val resultRanges = backTrack(program, 2026L)
-        return resultRanges.totalCount()
-    }
-
-    fun backTrack(instructions: List<Instruction>, result: Long): List<LongRange> =
-        instructions.asReversed().fold(listOf(result..result)) { candidates, ins ->
+        return program.asReversed().fold(listOf(2026L..2026L)) { candidates, ins ->
             candidates.flatMap { ins.predecessors(it) }.merge()
-        }
+        }.totalCount()
+    }
 }
