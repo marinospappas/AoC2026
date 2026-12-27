@@ -13,12 +13,24 @@ class Solver11 : Solver {
         var result = 2026L
         program.forEach { instruction ->
             val acc = result
-            result = if (instruction.condition(acc)) instruction.command(acc) else acc
+            result = if (acc in instruction.validRange) instruction.command(acc) else acc
         }
         return result
     }
 
     override fun solve2(input: List<String>): Long {
-        return  0
+        val resultRanges = backTrack(program, 2026L)
+        return resultRanges.totalCount()
     }
+
+    fun Instruction.predecessors(y: LongRange): List<LongRange> = buildList {
+        val ran = y.mapEnds(reverseCmd).intersect(validRange)
+        if (!ran.isEmpty()) add(ran)                        // the instruction ran
+        addAll(y.subtract(validRange))        // the instruction was skipped
+    }
+
+    fun backTrack(instructions: List<Instruction>, result: Long): List<LongRange> =
+        instructions.asReversed().fold(listOf(result..result)) { candidates, ins ->
+            candidates.flatMap { ins.predecessors(it) }.merge()
+        }
 }
