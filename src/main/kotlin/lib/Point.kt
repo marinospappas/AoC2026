@@ -1,10 +1,15 @@
 package org.dev.mp.lib
 
+import kotlin.math.abs
+
 data class Point(var x: Int, var y: Int) {
 
-    fun abs(): Point = Point(kotlin.math.abs(x), kotlin.math.abs(y))
+    fun abs(): Point = Point(abs(x), abs(y))
 
     fun flip(): Point = Point(y, x)
+
+    fun manhattanDistance(other: Point) =
+        abs(x - other.x) + abs(y - other.y)
 
     override fun toString() = "($x,$y)"
 

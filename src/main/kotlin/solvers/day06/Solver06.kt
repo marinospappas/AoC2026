@@ -3,7 +3,6 @@ package org.dev.mp.solvers.day06
 import org.dev.mp.Solver
 import org.dev.mp.lib.Bfs
 import org.dev.mp.lib.Point
-import kotlin.math.abs
 
 class Solver06 : Solver {
 
@@ -34,48 +33,11 @@ class Solver06 : Solver {
 
     override fun solve2(input: List<String>): Point {
         graph = parseInput(input)
-        var anchorPoints = anchorCoords
-        while (true) {
-            // find the distances between the target node and the current anchor nodes
-            // give the shape of the graph these are also the Manhattan distances
-            val distances = anchorPoints.keys.associateWith { bfs.distance(graph, target, it) ?: error("bfs failed for $target, $it") }
-            // find all the points that have the Manhattan distances from the anchors as found previously
-            // if the intersection is only 1 point then this is our target
-            findPointFromAnchors(anchorPoints, distances).also {
-                point -> if (point != null) return point
-            }
-            anchorPoints = addMoreAnchors(anchorPoints)
-        }
-    }
-
-    fun findPointFromAnchors(anchors: Map<Int, Point>, distances: Map<Int, Int>): Point? {   // returns null if none or more than 1 points found
-        val pointsLists = anchors.keys.map {
-            anchors[it]?.atManhattanDistance(distances[it]) ?: error("unexpected error")
-        }
-        val points = pointsLists.map { it.toSet() }.reduce { a, b -> a intersect b }
-        return if (points.size == 1) points.single() else null
-    }
-
-    fun Point.atManhattanDistance(d: Int?): List<Point> {
-        if (d == null) return emptyList()
-        return buildList {
-            for (dx in -d..d) {
-                val dy = d - abs(dx)
-                add(Point(x + dx, y + dy))
-                if (dy != 0) add(Point(x + dx, y - dy))
-            }
-        }
-    }
-
-    fun addMoreAnchors(anchors: Map<Int, Point>): Map<Int, Point> {
-        return buildMap {
-            putAll(anchors)
-            (graph.keys - anchors.keys).forEach { candidate ->
-                val distances = anchors.keys.associateWith { anchor -> bfs.distance(graph, candidate, anchor) ?:
-                    error("bfs failed for $candidate, $anchor") }
-                findPointFromAnchors(anchors, distances).also { point -> if (point != null) put(candidate, point) }
-            }
-        }
+        val h = Helper06(graph)
+        return generateSequence(anchorCoords) { anchors ->
+            h.addMoreAnchors(anchors).takeIf { it.size > anchors.size }
+        }.firstNotNullOfOrNull {  h.findPointFromAnchors(target, it) }
+            ?: error("no solution")
     }
 
     fun parseInput(lines: List<String>): Map<Int, Set<Int>> {
