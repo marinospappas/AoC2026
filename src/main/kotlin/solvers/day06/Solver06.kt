@@ -21,7 +21,6 @@ class Solver06 : Solver {
         // we know it's a square graph
         // find corners and inner nodes (i.e. not in the perimeter)
         val corners = graph.filter { it.value.size == 2 }.keys.toList()
-        println(": $corners")
         val innerNodes = graph.filter { it.value.size == 4 }.keys.toList()
         // find the distance of each inner point from the 4 corners
         val distancesMap = innerNodes.associateWith { node ->
