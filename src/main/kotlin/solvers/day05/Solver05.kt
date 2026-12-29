@@ -2,7 +2,6 @@ package org.dev.mp.solvers.day05
 
 import org.dev.mp.Solver
 import org.dev.mp.lib.sequencesOf
-import org.dev.mp.solvers.day04.Button
 
 class Solver05 : Solver {
 
@@ -18,7 +17,7 @@ class Solver05 : Solver {
         var allNumbers = setOf(0)
         while (true) {
             ++numberOfPressedButtons
-            val newNumbers = buttons.map { button -> allNumbers.map { acc -> button.press(acc) }.filter { it < 10000 } }.flatten().toSet()
+            val newNumbers = buttons.flatMap { button -> allNumbers.map { acc -> button.press(acc) }.filter { it < 10000 } }.toSet()
             println("button #$numberOfPressedButtons - numbers sum ${newNumbers.sum()} PREV SIZE: ${allNumbers.size} NEW SIZE: ${newNumbers.size}")
             if (newNumbers.size == allNumbers.size) break
             allNumbers = newNumbers

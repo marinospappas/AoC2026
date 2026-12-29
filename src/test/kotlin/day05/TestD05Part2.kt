@@ -18,5 +18,4 @@ class TestD05Part2 {
         println("Part 2 result: $result")
         assertEquals(35332647, result)
     }
-
 }

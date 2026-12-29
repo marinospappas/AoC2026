@@ -1,4 +1,4 @@
-package org.dev.mp.solvers.day04
+package org.dev.mp.solvers.day05
 
 sealed interface Button {
 
