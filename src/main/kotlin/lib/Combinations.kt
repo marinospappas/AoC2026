@@ -1,5 +1,10 @@
 package org.dev.mp.lib
 
+fun <T> List<T>.sequencesOf(n: Int): List<List<T>> =
+    (1..n).fold(listOf(emptyList<T>())) { acc, _ ->
+        acc.flatMap { prefix -> map { prefix + it } }
+    }
+
 fun <T> List<T>.combinations(n: Int): Sequence<List<T>> = sequence {
     if (n !in 0..size) return@sequence
     if (n == 0) {
