@@ -13,15 +13,12 @@ class Solver05 : Solver {
 
     override fun solve2(input: List<String>): Int {
         val buttons = input[0].split(" ").map { Button.fromInput(it) }
-        var numberOfPressedButtons = 0
-        var allNumbers = setOf(0)
-        while (true) {
-            ++numberOfPressedButtons
-            val newNumbers = buttons.flatMap { button -> allNumbers.map { acc -> button.press(acc) }.filter { it < 10000 } }.toSet()
-            println("button #$numberOfPressedButtons - numbers sum ${newNumbers.sum()} PREV SIZE: ${allNumbers.size} NEW SIZE: ${newNumbers.size}")
-            if (newNumbers.size == allNumbers.size) break
-            allNumbers = newNumbers
-        }
-        return allNumbers.sum()
+        return generateSequence(setOf(0)) { allNumbers ->
+            allNumbers.flatMap { n -> tryAllButtons(n, buttons) }.toSet().takeIf { it != allNumbers }
+        }.last().sum()
     }
+
+    private fun tryAllButtons(n: Int, buttons: List<Button>) =
+        buttons.map { button -> button.press(n) }.filter { it < 10000 }.toSet()
+
 }
