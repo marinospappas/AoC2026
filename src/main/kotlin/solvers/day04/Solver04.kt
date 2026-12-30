@@ -14,19 +14,14 @@ class Solver04 : Solver {
         return findInstructionLen(input.joinToString(""))
     }
 
-    fun findInstructionLen(line: String): Int {
-        var candidateLen = 0
-        while (++candidateLen <= line.length) {
-            val parts = line.chunked(candidateLen)
-            var matches =  true
-            for (n in 0 .. parts.size - 2) {
-                val subParts = parts.subList(n, parts.size)
-                matches = matches && subParts.all { it.matches(subParts[0]) }
-            }
-            if (matches) break
-        }
-        return candidateLen
-    }
+    fun findInstructionLen(line: String) =
+        generateSequence(1) { curLen ->
+            val parts = line.chunked(curLen)
+            curLen.takeIf { !parts.allMatch() }?.let { curLen + 1 }
+        }.last()
+
+    fun List<String>.allMatch() =
+        this.indices.map { i -> this.drop(i) }.all { subList -> subList.all { it.matches(subList.first()) } }
 
     fun String.matches(pattern: String) =
         this.indices.all { this[it] == pattern[it] || this[it] == wildCard || pattern[it] == wildCard }

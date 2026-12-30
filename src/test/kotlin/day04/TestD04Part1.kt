@@ -17,7 +17,7 @@ class TestD04Part1 {
         for (line in input) {
             println("===========================")
             println(line)
-            println(solver.findInstructionLen(line))
+            println(">>> ${solver.findInstructionLen(line)}")
             for (i in 1 .. line.length / 2 + 1) {
                 val parts = line.chunked(i)
                 println("$line ($i) ->")
