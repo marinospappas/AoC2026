@@ -1,22 +1,29 @@
 package org.dev.mp.lib
 
-class Grid {
+class Grid<T> {
 
-    constructor(strings: List<String>) {
+    constructor(strings: List<String>, fromChar: (Char) -> T) {
         for (y: Int in 0..strings.lastIndex)
             for (x: Int in 0..strings[y].lastIndex)
-                if (strings[y][x] != EMPTY)
-                    data[Point(x, y)] = strings[y][x]
+                data[Point(x, y)] = fromChar(strings[y][x])
         size = Pair(strings[0].lastIndex, strings.lastIndex)
     }
 
-    constructor(dataMap: Map<Point, Char>, sizeXY: Pair<Int, Int>) {
-        dataMap.forEach { point, ch -> data[point] = ch }
+    constructor(dataMap: Map<Point, T>, sizeXY: Pair<Int, Int>) {
+        dataMap.forEach { (point, d) -> data[point] = d }
         size = sizeXY
     }
 
-    private val data: MutableMap<Point, Char> = mutableMapOf()
+    val data: MutableMap<Point, T> = mutableMapOf()
     val size: Pair<Int,Int>
+
+    operator fun get(p: Point): T? = data[Point(p.x, p.y)]
+
+    operator fun get(x: Int, y: Int): T? = data[Point(x, y)]
+
+    operator fun set(x: Int, y: Int, d: T) {
+        data[Point(x, y)] = d
+    }
 
     fun printGrid() {
         print("   ")
@@ -37,10 +44,22 @@ class Grid {
 
     fun hasDataKey(point: Point): Boolean = data.containsKey(point)
 
-    fun getDataPoints(): List<Char> = data.values.toList()
+    fun getDataPoints(): List<T> = data.values.toList()
     fun getDataKeys() : List<Point> = data.keys.toList()
+
+    override fun equals(other: Any?): Boolean {
+        if (other == null) return false
+        if (other !is Grid<T>) return false
+        return data == other.data && size == other.size
+    }
 
     companion object {
         const val EMPTY = '.'
+    }
+
+    override fun hashCode(): Int {
+        var result = data.hashCode()
+        result = 31 * result + size.hashCode()
+        return result
     }
 }

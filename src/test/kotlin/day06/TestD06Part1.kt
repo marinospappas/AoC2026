@@ -1,4 +1,4 @@
-package day08
+package day06
 
 import org.dev.mp.getInput
 import org.dev.mp.solvers.day06.Solver06

@@ -25,7 +25,7 @@ fun findAllPairs(points: List<Point>): Sequence<Pair<Point, Point>> = sequence {
             yield(points[i] to points[j])
 }
 
-fun squareExists(grid: Grid, points: Pair<Point, Point>): Set<Point>? {
+fun squareExists(grid: Grid<Char>, points: Pair<Point, Point>): Set<Point>? {
     val distance = (points.first - points.second).abs()
     val corner1 = points.first + distance.flip()
     val corner2 = points.second + distance.flip()
